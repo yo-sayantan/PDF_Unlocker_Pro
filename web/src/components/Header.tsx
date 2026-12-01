@@ -1,8 +1,15 @@
+import type { ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { PRESSABLE } from '../lib/motion'
 import { hue } from './ui'
 import { GearIcon, HistoryIcon, LockIcon, MoonIcon, PowerIcon, RefreshIcon, SunIcon } from './Icons'
 
+/**
+ * The whole top chrome — brand row + action buttons, then (as `children`) the mode toggle and its
+ * description — as ONE sticky glass panel. Merging them removes the gap that used to sit between
+ * two separately-floating bars, and means only the workspace below ever scrolls; this bar never
+ * moves. `header.sticky` (see glass.css) supplies the blur/sheen/rim material automatically.
+ */
 export function Header({
   dark,
   onToggleTheme,
@@ -11,18 +18,30 @@ export function Header({
   onReset,
   onKill,
   anyBusy,
+  children,
 }: {
   dark: boolean
-  onToggleTheme: () => void
+  onToggleTheme: (origin?: Element | null) => void
   onOpenSettings: () => void
   onOpenHistory: () => void
   onReset: () => void
   onKill: () => void
   anyBusy: boolean
+  children?: ReactNode
 }) {
   return (
-    <header className="sticky top-2 z-40 mb-4 mt-2 rounded-2xl border border-[var(--line)] px-4 py-3 md:px-5">
-      <div className="flex items-center gap-3">
+    <header className="sticky top-2 z-40 mt-2 overflow-hidden rounded-2xl border border-[var(--line)]">
+      <div className="relative flex items-center gap-3 px-4 py-3 md:px-5">
+        {/* A soft glow behind the brand mark — decorative only, clipped to the bar's own rounded
+            corners so it reads as "graphics" without becoming a busy texture. Nested inside this
+            row (not a direct child of <header>) so glass.css's `header.sticky > *` rule — which
+            forces direct children to `position: relative` to sit above the rim highlight — can't
+            override its own `absolute` positioning and inflate the bar's height. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -left-10 -top-16 h-40 w-40 rounded-full opacity-60 blur-2xl"
+          style={{ background: 'radial-gradient(circle, color-mix(in srgb, var(--mode, #6366f1) 55%, transparent), transparent 70%)' }}
+        />
         <div
           className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-white shadow-[0_6px_18px_-6px_rgba(99,102,241,0.6)]"
           style={{ background: 'linear-gradient(135deg, #6366f1, #0ea5e9)' }}
@@ -45,7 +64,7 @@ export function Header({
             data-history-trigger
             aria-label="Open history — all unlocked and locked files"
             title="History — all unlocked and locked files"
-            className="lift inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3 text-[12.5px] font-semibold text-[var(--ink-soft)]"
+            className="lift hue-wash inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3 text-[12.5px] font-semibold text-[var(--ink-soft)]"
             style={hue('#0ea5e9')}
           >
             <HistoryIcon size={16} />
@@ -85,7 +104,7 @@ export function Header({
             onClick={onReset}
             aria-label="Reset — clear all files and results"
             title="Reset — clear all files and results"
-            className="lift inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3 text-[12.5px] font-semibold text-[var(--ink-soft)]"
+            className="lift hue-wash inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3 text-[12.5px] font-semibold text-[var(--ink-soft)]"
             style={hue('#14b8a6')}
           >
             <RefreshIcon size={16} />
@@ -94,9 +113,9 @@ export function Header({
 
           <motion.button
             {...PRESSABLE}
-            onClick={onToggleTheme}
+            onClick={(e) => onToggleTheme(e.currentTarget)}
             aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="lift grid h-9 w-9 place-items-center rounded-xl border border-[var(--line)] bg-[var(--surface-2)] text-[var(--ink-soft)]"
+            className="lift hue-wash grid h-9 w-9 place-items-center rounded-xl border border-[var(--line)] bg-[var(--surface-2)] text-[var(--ink-soft)]"
             style={hue('#f59e0b')}
           >
             {dark ? <SunIcon size={17} /> : <MoonIcon size={17} />}
@@ -105,13 +124,19 @@ export function Header({
             {...PRESSABLE}
             onClick={onOpenSettings}
             aria-label="Open settings"
-            className="lift grid h-9 w-9 place-items-center rounded-xl border border-[var(--line)] bg-[var(--surface-2)] text-[var(--ink-soft)]"
+            className="lift hue-wash grid h-9 w-9 place-items-center rounded-xl border border-[var(--line)] bg-[var(--surface-2)] text-[var(--ink-soft)]"
             style={hue('#a855f7')}
           >
             <GearIcon size={17} />
           </motion.button>
         </div>
       </div>
+
+      {children && (
+        <div className="relative border-t border-[var(--line)] px-4 py-3 md:px-5">
+          {children}
+        </div>
+      )}
     </header>
   )
 }

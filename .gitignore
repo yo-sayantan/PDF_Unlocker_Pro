@@ -23,6 +23,7 @@ certs/*
 # OS / editor
 .DS_Store
 *.log
+.vscode/
 
 # Local AI-assistant tooling config — not part of the project
 .claude/

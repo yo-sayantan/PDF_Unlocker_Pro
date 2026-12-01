@@ -406,7 +406,7 @@ export function UnlockWorkspace({
       </div>
 
       {/* RIGHT — persistent console (sticky on desktop, below inputs on mobile) */}
-      <div className="lg:sticky lg:top-[88px]">
+      <div className="lg:sticky lg:top-[198px]">
         <Console
           snap={snap}
           canStart={canStart}

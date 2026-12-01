@@ -232,7 +232,7 @@ export function LockWorkspace({
       </div>
 
       {/* RIGHT — persistent console */}
-      <div className="lg:sticky lg:top-[88px]">
+      <div className="lg:sticky lg:top-[198px]">
         <Panel className="mode-panel">
           <div className="flex items-center gap-2.5">
             <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-white" style={{ background: 'linear-gradient(135deg, var(--mode), var(--mode-2))' }}>

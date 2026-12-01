@@ -6,7 +6,7 @@
 
 ### A fast, self-hosted web app to **recover** forgotten PDF passwords and **protect** PDFs with AES-256 — all in your browser, all on your own machine.
 
-[![version](https://img.shields.io/badge/version-6.1.0-6366f1)](RELEASE_NOTES.md)
+[![version](https://img.shields.io/badge/version-6.3.0-6366f1)](RELEASE_NOTES.md)
 [![engine](https://img.shields.io/badge/engine-Rust%20%2B%20Axum-orange)](#-architecture)
 [![ui](https://img.shields.io/badge/UI-React%2019%20%2B%20Vite%20%2B%20Tailwind-blue)](#-architecture)
 [![deploy](https://img.shields.io/badge/deploy-Docker%20Compose-2496ED)](#-quick-start-docker)
@@ -221,4 +221,4 @@ The original **CLI / terminal UI / Windows GUI** still build on the same fast en
 
 MIT — see [LICENSE](LICENSE). Built by Sayantan Biswas.
 
-📜 **Version history:** see [CHANGELOG.md](CHANGELOG.md) for the structured release-by-release changelog (v1.0 → v6.1), or [RELEASE_NOTES.md](RELEASE_NOTES.md) for the original narrative detail.
+📜 **Version history:** see [CHANGELOG.md](CHANGELOG.md) for the structured release-by-release changelog (v1.0 → v6.3), or [RELEASE_NOTES.md](RELEASE_NOTES.md) for the original narrative detail.

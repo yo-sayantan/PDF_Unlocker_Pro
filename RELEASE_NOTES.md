@@ -1,3 +1,30 @@
+# 🔓 PDF Unlocker Pro — UI Polish & Pattern Aliases (v6.3)
+
+An ergonomics and motion pass on top of the performance work — no engine/API behavior changes
+beyond the new pattern-syntax aliases.
+
+## ✨ New
+- **Animated theme switch.** Flipping light/dark now spreads a radial reveal out of the sun/moon
+  button via the View Transitions API, instead of the whole page just snapping to the new colours.
+  Falls back to a plain colour fade on older browsers, and to an instant switch (no motion at all)
+  when the OS asks for reduced motion.
+- **Short pattern-class aliases.** `[d]`, `[l]`, `[up]`, `[lo]`, `[w]`, `[s]`, `[x]` now work
+  anywhere `[digit]`, `[letter]`, `[upper]`, `[lower]`, `[alnum]`, `[symbol]`, `[any]` did — a long
+  pattern with many blanks can be typed compactly. Supported identically in the Rust engine and the
+  web UI's pattern helper.
+
+## 🎨 Changed
+- **Merged header.** The brand row and the Unlock/Lock toggle now live in one sticky glass panel
+  instead of two separately-floating bars, so only the workspace below ever scrolls.
+- Header action buttons and the inactive mode tab get a subtle hue-wash hover tint; touch targets
+  enlarged slightly. Footer badge text shortened to "Sayantan.dev"; background blur restored.
+
+## 🧹 Repo hygiene
+- Untracked `web/dist/` (build output — already `.gitignore`d but still committed from before; the
+  Docker image rebuilds it fresh) and added `.vscode/` to `.gitignore`.
+
+---
+
 # 🔓 PDF Unlocker Pro — Performance & Hardening (v6.2)
 
 A focused pass on **speed under real conditions** and several correctness fixes surfaced by a full

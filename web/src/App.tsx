@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useTheme } from './hooks/useTheme'
 import { useConfig } from './hooks/useConfig'
-import { PRESSABLE } from './lib/motion'
 import { Header } from './components/Header'
 import { Footer } from './components/Footer'
 import { Toaster } from './components/Toaster'
@@ -80,7 +79,7 @@ function ModeToggle({
 }) {
   return (
     <div
-      className="inline-grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] p-1.5"
+      className="grid w-full grid-cols-2 gap-2 rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] p-2 sm:w-auto"
       role="tablist"
       aria-label="Tool"
     >
@@ -90,12 +89,23 @@ function ModeToggle({
         return (
           <motion.button
             key={t.key}
-            {...PRESSABLE}
+            whileHover={active ? undefined : { scale: 1.015, y: -1 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ type: 'spring', duration: 0.3, bounce: 0 }}
             role="tab"
             aria-selected={active}
             onClick={(e) => onSwitch(t.key, e.currentTarget)}
-            className="relative flex items-center gap-2.5 overflow-hidden rounded-xl px-5 py-2.5 text-left"
+            className="group relative flex min-w-0 items-center gap-3 overflow-hidden rounded-xl px-5 py-3.5 text-left sm:min-w-[234px]"
           >
+            {/* Hover wash on the INACTIVE tab only — visible the instant the pointer arrives, gone
+                the instant it leaves (apple-design §1: feedback lives on contact, not on a delay). */}
+            {!active && (
+              <span
+                aria-hidden
+                className="absolute inset-0 rounded-xl opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+                style={{ background: `color-mix(in srgb, ${t.color} 10%, transparent)`, boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${t.color} 28%, transparent)` }}
+              />
+            )}
             {/* The coloured background is ONE shared element that SLIDES between the two tabs via
                 Motion's layout animation, instead of each tab's own background snapping on/off. */}
             {active && (
@@ -104,22 +114,22 @@ function ModeToggle({
                 className="absolute inset-0"
                 style={{
                   background: `linear-gradient(140deg, color-mix(in srgb, ${t.color} 90%, #fff), ${t.color} 50%, color-mix(in srgb, ${t.color} 80%, #000))`,
-                  boxShadow: `inset 0 1px 0 rgba(255,255,255,0.3), 0 8px 20px -10px ${t.color}`,
+                  boxShadow: `inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 26px -10px ${t.color}`,
                 }}
                 transition={{ type: 'spring', duration: 0.45, bounce: 0 }}
               />
             )}
             <span
-              className="relative z-10 grid h-7 w-7 shrink-0 place-items-center rounded-lg transition-colors duration-300"
+              className="relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-colors duration-300"
               style={active ? { background: 'rgba(255,255,255,0.18)', color: '#fff' } : { background: `color-mix(in srgb, ${t.color} 16%, transparent)`, color: `color-mix(in srgb, ${t.color} 85%, var(--ink))` }}
             >
-              <Icon size={16} />
+              <Icon size={19} />
             </span>
-            <span className="relative z-10 leading-tight">
-              <span className={`block text-[13.5px] font-extrabold transition-colors duration-300 ${active ? 'text-white' : ''}`} style={active ? undefined : { color: 'var(--ink)' }}>
+            <span className="relative z-10 min-w-0 leading-tight">
+              <span className={`block text-[15px] font-extrabold transition-colors duration-300 ${active ? 'text-white' : ''}`} style={active ? undefined : { color: 'var(--ink)' }}>
                 {t.label}
               </span>
-              <span className={`block text-[10.5px] font-medium transition-colors duration-300 ${active ? 'text-white/80' : ''}`} style={active ? undefined : { color: 'var(--muted)' }}>
+              <span className={`block truncate text-[11.5px] font-medium transition-colors duration-300 ${active ? 'text-white/80' : ''}`} style={active ? undefined : { color: 'var(--muted)' }}>
                 {t.sub}
               </span>
             </span>
@@ -183,11 +193,10 @@ export default function App() {
         onReset={() => setResetSignal((n) => n + 1)}
         onKill={() => setKillSignal((n) => n + 1)}
         anyBusy={anyBusy}
-      />
-
-      <main className="mx-auto max-w-[1700px] px-4 pb-24 pt-6 md:px-6">
-        {/* Toggle (left) + a short description of the active tool (top-right). */}
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      >
+        {/* Toggle (left) + a short description of the active tool (top-right) — part of the SAME
+            sticky bar as the brand row above, so only the workspace below ever scrolls. */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <ModeToggle mode={mode} onSwitch={handleSwitch} busy={busy} />
           <div className="max-w-full sm:max-w-2xl sm:text-right">
             <div className="text-[12.5px] font-bold text-[var(--ink-soft)]">{desc.title}</div>
@@ -198,7 +207,9 @@ export default function App() {
             ))}
           </div>
         </div>
+      </Header>
 
+      <main className="mx-auto max-w-[1700px] px-4 pb-24 pt-5 md:px-6">
         {/* Both workspaces stay MOUNTED — switching tabs only hides one, so a crack/lock in progress
             keeps running and is still there when you come back. */}
         <div className="workspace">

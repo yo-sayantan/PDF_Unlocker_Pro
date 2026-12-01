@@ -2,13 +2,13 @@
  *  screen edges (not a full-bleed bar), tagline left, a gradient "built by" badge right. */
 export function Footer() {
   return (
-    <footer className="fixed inset-x-2 bottom-2 z-30 flex h-9 items-center gap-3 rounded-xl border border-[var(--line)] px-4 text-[11px] text-[var(--muted)]">
+    <footer className="fixed inset-x-2 bottom-2 z-30 flex h-9 items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--bg)]/85 px-4 text-[11px] text-[var(--muted)] backdrop-blur-xl">
       <span className="min-w-0 flex-1 truncate">
         PDF Unlocker Pro — fast, pattern-based PDF password recovery &amp; AES-256 locking.
       </span>
 
       <span className="hidden shrink-0 items-center gap-2 tabular-nums sm:flex">
-        <span className="rounded border border-[var(--line)] px-1.5 py-[1px]">v6.2.0</span>
+        <span className="rounded border border-[var(--line)] px-1.5 py-[1px]">v6.3.0</span>
       </span>
 
       <a
@@ -21,12 +21,10 @@ export function Footer() {
           background: 'linear-gradient(135deg, #6366f1 0%, #7c3aed 55%, #a855f7 100%)',
           boxShadow: '0 2px 12px -2px rgba(124,58,237,0.6)',
         }}
-        title="Built by Sayantan Biswas"
+        title="Sayantan.dev"
       >
-        <span aria-hidden style={{ color: 'rgba(255,255,255,0.9)' }}>
-          ✦
-        </span>{' '}
-        Built by Sayantan Biswas
+        <span aria-hidden style={{ color: 'rgba(255,255,255,0.9)' }}>✦</span>{' '}
+        Sayantan.dev
       </a>
     </footer>
   )

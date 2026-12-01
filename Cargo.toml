@@ -1,6 +1,6 @@
 [package]
 name = "pdf_unlocker"
-version = "6.2.0"
+version = "6.3.0"
 authors = ["Sayantan <sayantanbiswas.mycareer@gmail.com>"]
 edition = "2021"
 description = "High-performance multi-threaded PDF password recovery — web service + engine, with pattern matching."

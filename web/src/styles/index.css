@@ -47,6 +47,17 @@
   box-sizing: border-box;
 }
 
+/* A number input that already has its own ± stepper buttons doesn't need the browser's native
+   up/down spinner too — it's redundant and, on Chrome/Safari, visually cramped next to the digits. */
+.no-spinner::-webkit-inner-spin-button,
+.no-spinner::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+.no-spinner {
+  -moz-appearance: textfield;
+}
+
 html,
 body,
 #root {
@@ -102,6 +113,20 @@ a {
   outline-color: color-mix(in srgb, var(--hue, var(--ink)) 45%, transparent);
   filter: brightness(1.03) drop-shadow(0 1px 1px rgba(15, 23, 42, 0.14))
     drop-shadow(0 6px 8px color-mix(in srgb, var(--hue, #0f172a) 28%, transparent));
+}
+
+/* The header's utility buttons: on hover a light wash of the colour of what they do (--hue) —
+   ported from jira-board's `.jb-hue`. Pairs with `.lift` (which supplies the transition). */
+.hue-wash:not(:disabled):hover,
+.hue-wash:focus-visible {
+  border-color: color-mix(in srgb, var(--hue) 40%, var(--line));
+  background-color: color-mix(in srgb, var(--hue) 11%, var(--surface-solid));
+  color: color-mix(in srgb, var(--hue) 78%, var(--ink));
+}
+.dark .hue-wash:not(:disabled):hover,
+.dark .hue-wash:focus-visible {
+  background-color: color-mix(in srgb, var(--hue) 16%, var(--surface-solid));
+  color: color-mix(in srgb, var(--hue) 55%, var(--ink));
 }
 
 /* Tabular numbers for all the counters/percentages. */
@@ -230,11 +255,59 @@ a {
   to { transform: translateX(227%); }
 }
 
+/* ── Day/night theme switch — ported from jira-board's: the new theme spreads out of the header's
+   sun/moon button (to dark), or the old one folds back into it (to light), through a soft radial
+   gradient edge. lib/themeTransition.ts sets the classes and the --pu-vt-* values and animates
+   --pu-vt-r; without the View Transitions API it falls back to a short colour fade (.pu-theme-fade). */
+@property --pu-vt-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+:root.pu-theme-vt::view-transition-old(root),
+:root.pu-theme-vt::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root.pu-theme-vt-in::view-transition-new(root),
+:root.pu-theme-vt-out::view-transition-old(root) {
+  -webkit-mask-image: radial-gradient(
+    circle at var(--pu-vt-x, 100%) var(--pu-vt-y, 0%),
+    #000 calc(var(--pu-vt-r) - var(--pu-vt-feather, 120px)),
+    transparent var(--pu-vt-r)
+  );
+  mask-image: radial-gradient(
+    circle at var(--pu-vt-x, 100%) var(--pu-vt-y, 0%),
+    #000 calc(var(--pu-vt-r) - var(--pu-vt-feather, 120px)),
+    transparent var(--pu-vt-r)
+  );
+  z-index: 2;
+}
+/* Folding back: the old theme covers everything until its radius starts shrinking — no one-frame flash of the new one. */
+:root.pu-theme-vt-out::view-transition-old(root) {
+  --pu-vt-r: var(--pu-vt-max, 300vmax);
+}
+.pu-theme-fade,
+.pu-theme-fade *,
+.pu-theme-fade *::before,
+.pu-theme-fade *::after {
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease,
+    border-color 0.4s ease,
+    fill 0.4s ease,
+    stroke 0.4s ease !important;
+}
+
 /* Honour reduced motion: no transforms, cross-fades only (apple-design §14). */
 @media (prefers-reduced-motion: reduce) {
   .lift:hover,
   .lift:focus-visible {
     translate: none;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
   }
   *,
   *::before,
