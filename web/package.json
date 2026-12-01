@@ -1,7 +1,7 @@
 {
   "name": "pdf-unlocker-web",
   "private": true,
-  "version": "6.2.0",
+  "version": "6.3.0",
   "type": "module",
   "description": "Web frontend for PDF Unlocker Pro — React 19 + Vite + Tailwind v4 + Motion, in the jira-board Liquid Glass design language.",
   "scripts": {

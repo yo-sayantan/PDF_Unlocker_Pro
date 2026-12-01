@@ -31,6 +31,24 @@ export const CLASS_SIZE: Record<ClassName, number> = {
   any: 95,
 }
 
+/**
+ * Each class's short alias — `[d]`/`[d*16]` parses exactly like `[digit]`/`[digit*16]` (see
+ * `Class::from_word` in src/engine.rs, which accepts the same two spellings). The UI's insert
+ * buttons and the case-toggle/count-stepper editors write the ALIAS into the pattern, so a long,
+ * many-blank pattern stays short; the breakdown chip still renders the full class name (it reads
+ * the parsed, canonical `ClassName`, not the raw text), so the pattern stays self-documenting to
+ * read even though it's compact to type.
+ */
+export const CLASS_ALIAS: Record<ClassName, string> = {
+  digit: 'd',
+  lower: 'lo',
+  upper: 'up',
+  letter: 'l',
+  alnum: 'w',
+  symbol: 's',
+  any: 'x',
+}
+
 export const LEGEND: { key: ClassName; label: string; example: string; hint: string }[] = [
   { key: 'digit', label: 'Digit', example: '0–9', hint: 'One of 10' },
   { key: 'letter', label: 'Letter', example: 'a–z, A–Z', hint: 'One of 52 — use Upper/lower if you know the case' },
@@ -58,16 +76,19 @@ export type Token = { kind: 'literal'; text: string } | { kind: 'blank'; class: 
 
 export type ParsedPattern = { tokens: Token[]; combinations: bigint; length: number }
 
-function isClassName(word: string): word is ClassName {
-  return (
-    word === 'digit' ||
-    word === 'lower' ||
-    word === 'upper' ||
-    word === 'letter' ||
-    word === 'alnum' ||
-    word === 'symbol' ||
-    word === 'any'
-  )
+/** Reverse of `CLASS_ALIAS` — alias (already lowercased) → canonical class. */
+const ALIAS_TO_CLASS: Record<string, ClassName> = Object.fromEntries(
+  (Object.entries(CLASS_ALIAS) as [ClassName, string][]).map(([name, alias]) => [alias, name]),
+)
+
+/**
+ * Resolve a lowercased word inside `[ ]` to its canonical class — either the full name
+ * ("digit") or its short alias ("d") — mirroring `Class::from_word` in src/engine.rs exactly.
+ * Returns `null` for anything else (an unknown class).
+ */
+function resolveClassName(lowerWord: string): ClassName | null {
+  if (lowerWord in CLASS_SIZE) return lowerWord as ClassName
+  return ALIAS_TO_CLASS[lowerWord] ?? null
 }
 
 /**
@@ -149,9 +170,12 @@ export function parsePattern(pattern: string): ParsedPattern | ParseError {
       if (word.length === 0) {
         return { message: `A blank needs a class name before the count (column ${openCol}). Write the class first, e.g. [digit*4], not [*4].`, column: openCol }
       }
-      const lower = word.toLowerCase()
-      if (!isClassName(lower)) {
-        return { message: `Unknown class '${word}' at column ${openCol}. Valid classes: digit, lower, upper, letter, alnum, symbol, any.`, column: openCol }
+      const resolved = resolveClassName(word.toLowerCase())
+      if (!resolved) {
+        return {
+          message: `Unknown class '${word}' at column ${openCol}. Valid classes: digit (d), lower (lo), upper (up), letter (l), alnum (w), symbol (s), any (x).`,
+          column: openCol,
+        }
       }
       // Column of the character right after '*' — the slot where the count digits belong. Matches
       // `open_col + word.len() + 2` in src/engine.rs exactly, for every branch below.
@@ -159,21 +183,21 @@ export function parsePattern(pattern: string): ParsedPattern | ParseError {
       let count = 1
       if (countStr !== null) {
         if (countStr.length === 0) {
-          return { message: `Add a number after '*' (column ${starCol}), e.g. [${lower}*4].`, column: starCol }
+          return { message: `Add a number after '*' (column ${starCol}), e.g. [${resolved}*4].`, column: starCol }
         }
         if (countStr.length > 1 && countStr[0] === '0') {
           const trimmed = countStr.replace(/^0+/, '')
           return {
-            message: `Remove the leading zero in the count (column ${starCol}): write [${lower}*${trimmed || '1'}], not [${lower}*${countStr}].`,
+            message: `Remove the leading zero in the count (column ${starCol}): write [${resolved}*${trimmed || '1'}], not [${resolved}*${countStr}].`,
             column: starCol,
           }
         }
         if (!/^[0-9]+$/.test(countStr)) {
-          return { message: `The count after '*' (column ${starCol}) must be a plain number, e.g. [${lower}*4].`, column: starCol }
+          return { message: `The count after '*' (column ${starCol}) must be a plain number, e.g. [${resolved}*4].`, column: starCol }
         }
         const n = Number(countStr)
         if (n === 0) {
-          return { message: `Count must be 1 or more (column ${starCol}). To search one, write [${lower}] or [${lower}*1].`, column: starCol }
+          return { message: `Count must be 1 or more (column ${starCol}). To search one, write [${resolved}] or [${resolved}*1].`, column: starCol }
         }
         if (n > MAX_BLANK_COUNT || !Number.isSafeInteger(n)) {
           return {
@@ -184,7 +208,7 @@ export function parsePattern(pattern: string): ParsedPattern | ParseError {
         count = n
       }
       flushLiteral()
-      tokens.push({ kind: 'blank', class: lower, count, raw: pattern.slice(i, close + 1), start: i, end: close + 1 })
+      tokens.push({ kind: 'blank', class: resolved, count, raw: pattern.slice(i, close + 1), start: i, end: close + 1 })
       length += count
       blankCount += 1
       i = close + 1
@@ -277,7 +301,11 @@ export function formatDuration(seconds: number): string {
 
 /** Insert a `[class]` (or `[class*N]`) blank at a cursor position, for the chip insert buttons. */
 export function insertBlank(value: string, cursor: number, cls: ClassName, count = 1): { value: string; cursor: number } {
-  const token = count > 1 ? `[${cls}*${count}]` : `[${cls}]`
+  // Write the short ALIAS, not the full class name — so a pattern built entirely from the UI's
+  // insert buttons stays compact (`[d*4]`, not `[digit*4]`) however many blanks it has. The
+  // breakdown chip still shows the full word, because it renders the parsed, canonical class.
+  const alias = CLASS_ALIAS[cls]
+  const token = count > 1 ? `[${alias}*${count}]` : `[${alias}]`
   const next = value.slice(0, cursor) + token + value.slice(cursor)
   return { value: next, cursor: cursor + token.length }
 }
@@ -302,6 +330,7 @@ export function blankAtCursor(value: string, cursor: number): { start: number; e
 }
 
 export function replaceBlank(value: string, start: number, end: number, cls: ClassName, count: number): { value: string; cursor: number } {
-  const token = count > 1 ? `[${cls}*${count}]` : `[${cls}]`
+  const alias = CLASS_ALIAS[cls]
+  const token = count > 1 ? `[${alias}*${count}]` : `[${alias}]`
   return { value: value.slice(0, start) + token + value.slice(end), cursor: start + token.length }
 }

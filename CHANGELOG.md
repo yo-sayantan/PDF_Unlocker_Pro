@@ -1,14 +1,15 @@
 # Changelog
 
 All notable changes to PDF Unlocker Pro are documented here. This file follows semantic versioning
-(`MAJOR.MINOR.PATCH`), introduced at **v1.0.0** — the first General Availability release.
+(`MAJOR.MINOR.PATCH`). The project's real, published GitHub tags jumped straight from `v5.0` to
+`v6.0` for the General Availability web rewrite — this changelog follows those actual tags rather
+than resetting to `1.0.0`, so every version number below matches a real tag you can check out.
 
 > **Note on history.** The project shipped eight releases before this changelog existed, tagged
 > ad-hoc on GitHub as `v1.0`, `v1.1`, `v2.0`, `v3.0`, `v3.1`, `v4.0`, `v4.1`, `v5.0`. Those tags are
 > kept exactly as originally published — nothing on GitHub is renamed or deleted. The table below
-> maps each one onto semver as **pre-1.0 development releases**, in the order they actually shipped,
-> so the full story reads cleanly from the very first build to today's v1.0.0 General Availability
-> release.
+> maps each one onto semver as **pre-6.0 development releases**, in the order they actually shipped,
+> so the full story reads cleanly from the very first build to today's v6.3 release.
 
 | Semver | Original tag | Date | Headline |
 |---|---|---|---|
@@ -19,11 +20,61 @@ All notable changes to PDF Unlocker Pro are documented here. This file follows s
 | [0.5.0](#050---2026-01-11) | `v4.0` | 2026-01-11 | Universal Edition — macOS/Linux + TUI |
 | [0.6.0](#060---2026-01-11) | `v4.1` | 2026-01-11 | Optimized build edition |
 | [0.7.0](#070---2026-01-11) | `v5.0` | 2026-01-11 | Automated cross-platform CI/CD releases |
-| [**1.0.0**](#100---2026-12-01) | *(new)* | 2026-12-01 | **General Availability — Web Edition & Performance Hardening** |
+| [6.0.0](#600---2026-12-01) | `v6.0` | 2026-12-01 | General Availability — Web Edition & Performance Hardening |
+| [6.1.0](#610---2026-12-01) | `v6.1` | 2026-12-01 | Repo hygiene — untracked `node_modules`/`.claude` |
+| [6.2.0](#620---2026-12-01) | `v6.2` | 2026-12-01 | Default port moved to 5080 |
+| [**6.3.0**](#630---2026-12-01) | *(new)* | 2026-12-01 | **Animated theme switch, merged header, pattern aliases** |
 
 ---
 
-## [1.0.0] - 2026-12-01
+## [6.3.0] - 2026-12-01
+
+A UI-polish and ergonomics pass: no engine/API behavior changes beyond the pattern-syntax aliases.
+
+### ✨ Added
+- **Animated theme switch.** Toggling light/dark now spreads a radial reveal out of the sun/moon
+  button via the View Transitions API (`web/src/lib/themeTransition.ts`, ported from the jira-board
+  project), with a plain colour-fade fallback on browsers without it and no motion at all when the
+  OS asks for reduced motion.
+- **Short pattern-class aliases.** `[d]`, `[l]`, `[up]`, `[lo]`, `[w]`, `[s]`, `[x]` now parse
+  identically to `[digit]`, `[letter]`, `[upper]`, `[lower]`, `[alnum]`, `[symbol]`, `[any]` in both
+  the Rust engine (`src/engine.rs`) and its TypeScript mirror (`web/src/lib/patterns.ts`), so a long,
+  multi-blank pattern can be typed compactly without losing the full word as the canonical form the
+  UI always inserts.
+
+### 🎨 Changed
+- **Merged sticky header.** The brand row and the Unlock/Lock mode toggle are now one sticky glass
+  panel (`Header` takes the toggle as `children`) instead of two separately-floating bars — only the
+  workspace below scrolls, and the gap between them is gone.
+- Header action buttons (History, Reset, theme, Settings) get a `hue-wash` hover tint; the inactive
+  mode-toggle tab gets its own hover wash; icons and touch targets enlarged slightly for easier hits.
+- Footer: subtle background blur added back behind the tagline; the "built by" badge text shortened
+  from "Built by Sayantan Biswas" to "Sayantan.dev".
+
+### 🧹 Repo hygiene
+- Untracked `web/dist/` (the Vite build output) — it was still committed despite already being
+  `.gitignore`d from a previous cleanup pass; the Docker image builds it fresh on every image build,
+  so the committed copy was dead weight that silently drifted out of sync with source.
+- Added `.vscode/` to `.gitignore`.
+
+## [6.2.0] - 2026-12-01
+_Tagged `v6.2`._
+
+### Fixed
+- Default bind port moved from `5000` to **`5080`** — `5000` collides with macOS AirPlay Receiver and
+  the common Flask dev-server default; `8xxx` ports were avoided too, as they're common scan/attack
+  targets. Updated in `BIND_ADDR`, `docker-compose.yml`, the Dockerfile healthcheck, the Vite dev
+  proxy, and all docs.
+
+## [6.1.0] - 2026-12-01
+_Tagged `v6.1`._
+
+### Fixed
+- Removed `web/node_modules` (~4,200 files) and `.claude/` — both had been accidentally committed —
+  from version control.
+
+## [6.0.0] - 2026-12-01
+_Tagged `v6.0` — "General Availability: Web Edition & Performance Hardening"._
 
 The project's General Availability release: a ground-up remodel from a Windows-only desktop tool
 into a self-hosted **web application** with a second tool (PDF locking), a far faster recovery
@@ -166,4 +217,7 @@ _Originally tagged `v1.0` — the first stable production release._
 - Cracking logic extracted into a dedicated module for scalability; release builds use Link-Time
   Optimization (LTO); UI updates made thread-safe via `nwg::Notice`.
 
-[1.0.0]: https://github.com/yo-sayantan/PDF_Unlocker_Pro/releases/tag/v1.0.0
+[6.3.0]: https://github.com/yo-sayantan/PDF_Unlocker_Pro/releases/tag/v6.3
+[6.2.0]: https://github.com/yo-sayantan/PDF_Unlocker_Pro/releases/tag/v6.2
+[6.1.0]: https://github.com/yo-sayantan/PDF_Unlocker_Pro/releases/tag/v6.1
+[6.0.0]: https://github.com/yo-sayantan/PDF_Unlocker_Pro/releases/tag/v6.0

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { motion } from 'motion/react'
 import {
   blankAtCursor,
+  CLASS_ALIAS,
   CLASS_SIZE,
   estimateDuration,
   groupBig,
@@ -214,7 +215,7 @@ export function PatternBuilder({
                 className="rounded px-1.5 py-[1px] font-mono text-[10.5px] font-bold"
                 style={{ background: 'color-mix(in srgb, var(--mode) 16%, transparent)', color: 'color-mix(in srgb, var(--mode) 85%, var(--ink))' }}
               >
-                [{l.key}]
+                [{CLASS_ALIAS[l.key]}]
               </code>
             </motion.button>
           ))}
@@ -281,10 +282,13 @@ export function PatternBuilder({
 
         <p className="mt-3 text-[11.5px] leading-relaxed text-[var(--muted)]">
           Everything else is typed exactly as it is — letters, digits, and symbols like{' '}
-          <code className="font-mono">@ # . ! -</code> never need escaping. A letter-or-digit blank (no symbols) is{' '}
-          <code className="font-mono">[alnum]</code>. Only <code className="font-mono">[</code>, <code className="font-mono">]</code> and{' '}
-          <code className="font-mono">\</code> are special — to use one of those as a real character, write{' '}
-          <code className="font-mono">\[</code>, <code className="font-mono">\]</code> or <code className="font-mono">\\</code>.
+          <code className="font-mono">@ # . ! -</code> never need escaping. Each blank also has a short form for long
+          patterns — <code className="font-mono">[d]</code> works the same as <code className="font-mono">[digit]</code>,{' '}
+          <code className="font-mono">[l]</code> same as <code className="font-mono">[letter]</code>. A letter-or-digit blank
+          (no symbols) is <code className="font-mono">[alnum]</code> / <code className="font-mono">[w]</code>. Only{' '}
+          <code className="font-mono">[</code>, <code className="font-mono">]</code> and <code className="font-mono">\</code> are
+          special — to use one of those as a real character, write <code className="font-mono">\[</code>,{' '}
+          <code className="font-mono">\]</code> or <code className="font-mono">\\</code>.
         </p>
       </section>
     </div>
@@ -320,7 +324,7 @@ function CountInput({ count, disabled, onCommit }: { count: number; disabled?: b
         }
       }}
       onBlur={() => setDraft(String(count))}
-      className="tnum h-8 w-14 rounded-lg border border-[var(--line-strong)] bg-[var(--field)] text-center text-[13px] font-bold outline-none"
+      className="no-spinner tnum h-8 w-14 rounded-lg border border-[var(--line-strong)] bg-[var(--field)] text-center text-[13px] font-bold outline-none"
     />
   )
 }

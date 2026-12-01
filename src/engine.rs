@@ -79,27 +79,47 @@ pub enum Class {
 
 impl Class {
     /// Case-insensitive lookup by ASCII bytes (the word inside `[ ... ]`, before any `*N`).
+    ///
+    /// Each class has its full, self-documenting name AND a short alias — `[d*16]` parses exactly
+    /// like `[digit*16]` — so a long, many-blank pattern can be typed compactly without losing the
+    /// full word as the canonical, self-explaining form the UI always inserts/renders. The seven
+    /// aliases (d, l, up, lo, w, s, x) are each a distinct string with no shared prefix collision
+    /// risk: the whole run of letters inside `[ ]` is looked up as one exact word, never matched by
+    /// a leading substring, so "up" and "upper" can never be confused with each other.
     pub fn from_word(word: &[u8]) -> Option<Self> {
         // `eq_ignore_ascii_case` folds only ASCII, matching the TS mirror's `toLowerCase` on an
         // already-ASCII-only token — ordinary `str::to_lowercase()` would be Unicode-aware and is
         // deliberately avoided here.
         let eq = |s: &str| word.eq_ignore_ascii_case(s.as_bytes());
-        if eq("digit") {
+        if eq("digit") || eq("d") {
             Some(Class::Digit)
-        } else if eq("lower") {
+        } else if eq("lower") || eq("lo") {
             Some(Class::Lower)
-        } else if eq("upper") {
+        } else if eq("upper") || eq("up") {
             Some(Class::Upper)
-        } else if eq("letter") {
+        } else if eq("letter") || eq("l") {
             Some(Class::Letter)
-        } else if eq("alnum") {
+        } else if eq("alnum") || eq("w") {
             Some(Class::Alnum)
-        } else if eq("symbol") {
+        } else if eq("symbol") || eq("s") {
             Some(Class::Symbol)
-        } else if eq("any") {
+        } else if eq("any") || eq("x") {
             Some(Class::Any)
         } else {
             None
+        }
+    }
+
+    /// The short alias shown alongside the full name in help text and error messages.
+    pub fn alias(self) -> &'static str {
+        match self {
+            Class::Digit => "d",
+            Class::Lower => "lo",
+            Class::Upper => "up",
+            Class::Letter => "l",
+            Class::Alnum => "w",
+            Class::Symbol => "s",
+            Class::Any => "x",
         }
     }
 
@@ -250,8 +270,8 @@ impl CompiledPattern {
                     }
                     let Some(class) = Class::from_word(word) else {
                         return Err(CrackError::Pattern(format!(
-                            "Unknown class '{}' at column {open_col}. Valid classes: digit, lower, \
-                             upper, letter, alnum, symbol, any.",
+                            "Unknown class '{}' at column {open_col}. Valid classes: digit (d), \
+                             lower (lo), upper (up), letter (l), alnum (w), symbol (s), any (x).",
                             String::from_utf8_lossy(word)
                         )));
                     };

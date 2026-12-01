@@ -9,7 +9,7 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
-    image: pdf-unlocker-pro:6.2.0
+    image: pdf-unlocker-pro:6.3.0
     container_name: pdf-unlocker-pro
     ports:
       - "5080:5080"
