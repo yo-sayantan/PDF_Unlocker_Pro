@@ -1,0 +1,168 @@
+/* ── Liquid Glass ──────────────────────────────────────────────────────────────────────────────
+   Apple's Liquid Glass (ecc:liquid-glass-design) translated to CSS, ported from jira-board. The
+   material is CLEAR and NEUTRAL: colour comes from the content (hue accents, chips), never the glass
+   itself. Near-white (light) / near-black (dark) page with a faint ambient hint; blur only where glass
+   sits over content (header, panels). Three fallbacks go opaque for readability. */
+
+:root,
+.light {
+  --bg: #f4f5f8;
+  --bg-2: #eceef3;
+  --glass-blur: 26px;
+  --glass-sat: 160%;
+  --surface-solid: rgba(255, 255, 255, 0.72);
+  --surface-2: rgba(255, 255, 255, 0.55);
+  --sheet: rgba(255, 255, 255, 0.82);
+  --bar: rgba(255, 255, 255, 0.62);
+  --field: rgba(255, 255, 255, 0.85);
+  --line: rgba(15, 23, 42, 0.08);
+  --line-strong: rgba(15, 23, 42, 0.15);
+  --spec: rgba(255, 255, 255, 0.9);
+  --spec-soft: rgba(255, 255, 255, 0.35);
+  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 42%);
+  --rim: linear-gradient(135deg, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.4) 30%, rgba(255, 255, 255, 0.1) 62%, rgba(255, 255, 255, 0.55) 100%);
+  --glass-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .05 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  --glass-reflect: linear-gradient(115deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 26%);
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 10px 30px -12px rgba(15, 23, 42, 0.16);
+  --shadow-sheet: 0 2px 6px rgba(15, 23, 42, 0.06), 0 30px 80px -24px rgba(15, 23, 42, 0.32);
+  --scrim: rgba(17, 20, 28, 0.3);
+}
+
+.dark {
+  --bg: #07080a;
+  --bg-2: #0c0e11;
+  --glass-sat: 115%;
+  --surface-solid: rgba(255, 255, 255, 0.032);
+  --surface-2: rgba(255, 255, 255, 0.028);
+  --sheet: rgba(9, 11, 14, 0.92);
+  --bar: rgba(5, 6, 8, 0.8);
+  --field: rgba(0, 0, 0, 0.5);
+  --line: rgba(255, 255, 255, 0.11);
+  --line-strong: rgba(255, 255, 255, 0.22);
+  --spec: rgba(255, 255, 255, 0.11);
+  --spec-soft: rgba(255, 255, 255, 0.03);
+  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 42%);
+  --rim: linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.1) 30%, rgba(255, 255, 255, 0.03) 62%, rgba(255, 255, 255, 0.16) 100%);
+  --glass-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .045 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  --glass-reflect: linear-gradient(115deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 26%);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 14px 36px -14px rgba(0, 0, 0, 0.75);
+  --shadow-sheet: 0 2px 6px rgba(0, 0, 0, 0.55), 0 34px 90px -24px rgba(0, 0, 0, 0.85);
+  --scrim: rgba(0, 0, 0, 0.62);
+}
+
+/* Ambient background: colour washes only, for the glass to pick up — present in both themes so the
+   page never reads as a flat, empty canvas. (No icon/pattern texture — tried, didn't land, removed.) */
+body {
+  background:
+    radial-gradient(900px 640px at 4% -10%, rgba(99, 102, 241, 0.1), transparent 62%),
+    radial-gradient(780px 560px at 100% 0%, rgba(236, 72, 153, 0.05), transparent 60%),
+    radial-gradient(960px 720px at 76% 110%, rgba(20, 184, 166, 0.07), transparent 60%),
+    radial-gradient(720px 540px at -6% 96%, rgba(59, 130, 246, 0.06), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+.dark body {
+  background:
+    radial-gradient(900px 640px at 4% -10%, rgba(99, 102, 241, 0.12), transparent 62%),
+    radial-gradient(780px 560px at 100% 0%, rgba(217, 70, 239, 0.06), transparent 60%),
+    radial-gradient(960px 720px at 76% 110%, rgba(20, 184, 166, 0.06), transparent 60%),
+    radial-gradient(720px 540px at -6% 96%, rgba(37, 99, 235, 0.08), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* The material: fill + top light + inner highlight, on every glass panel. Matching jira-board, any
+   `bg-[var(--surface-solid)]` element picks this up with no extra class. */
+.glass,
+[class*='bg-[var(--surface-solid)]'] {
+  background-image: var(--glass-sheen);
+  box-shadow:
+    inset 0 1px 0 var(--spec),
+    inset 0 0 0 1px var(--spec-soft),
+    var(--tw-shadow, 0 0 #0000);
+}
+
+/* Blur only where glass floats over content. */
+.glass-bar {
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  background: var(--bar);
+}
+.glass-sheet {
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  background: var(--sheet);
+  box-shadow: var(--shadow-sheet);
+}
+
+/* ── Finished chrome: the floating header + fixed footer (ported from jira-board) ─────────────────
+   Full glass material — blur, fill, top sheen, fine grain — plus a 1px gradient rim that catches the
+   light at the top-left and fades round the sides, drawn just inside the hairline border. */
+header.sticky,
+footer.fixed {
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  background-color: var(--bar);
+  background-image: var(--glass-sheen), var(--glass-grain);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+header.sticky::before,
+footer.fixed::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--rim);
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+/* Keep the bar's own content above the rim layer. */
+header.sticky > *,
+footer.fixed > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Readability fallbacks: go opaque, drop the blur ─────────────────────── */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass-bar,
+  .glass-sheet,
+  header.sticky,
+  footer.fixed {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .light .glass-bar,
+  .light .glass-sheet,
+  .light header.sticky,
+  .light footer.fixed {
+    background: #ffffff;
+  }
+  .dark .glass-bar,
+  .dark .glass-sheet,
+  .dark header.sticky,
+  .dark footer.fixed {
+    background: #0c0e13;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .light .glass-bar,
+  .light .glass-sheet,
+  .light header.sticky,
+  .light footer.fixed {
+    background: #ffffff;
+  }
+  .dark .glass-bar,
+  .dark .glass-sheet,
+  .dark header.sticky,
+  .dark footer.fixed {
+    background: #0c0e13;
+  }
+}
