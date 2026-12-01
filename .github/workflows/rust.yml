@@ -28,14 +28,14 @@ jobs:
     - name: Rust Cache
       uses: Swatinem/rust-cache@v2
 
-    - name: Build Release
-      run: cargo build --release
+    - name: Build Release (Windows desktop GUI)
+      run: cargo build --release --no-default-features --features gui --bin pdf-unlocker
 
     - name: Upload Build Artifact
       uses: actions/upload-artifact@v4
       with:
         name: pdf-unlocker-windows
-        path: target/release/pdf_unlocker.exe
+        path: target/release/pdf-unlocker.exe
 
   release:
     name: GitHub Release
@@ -56,7 +56,7 @@ jobs:
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
-          files: pdf_unlocker.exe
+          files: pdf-unlocker.exe
           body_path: RELEASE_NOTES.md
           draft: false
           prerelease: false
