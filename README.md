@@ -80,7 +80,7 @@ Most "PDF crackers" re-open and re-parse the entire document for **every** passw
 docker compose up --build
 ```
 
-Open **http://localhost:5000**. Uploads, decrypted/encrypted outputs, your settings and your history live on the
+Open **http://localhost:5080**. Uploads, decrypted/encrypted outputs, your settings and your history live on the
 `pdf_storage` Docker volume, so they survive restarts.
 
 > **Behind a TLS-inspecting corporate proxy?** If `cargo` fails to reach crates.io during the build with a
@@ -193,7 +193,7 @@ Deep-dive docs live in [`docs/`](docs/): **[PERFORMANCE](docs/PERFORMANCE.md)** 
 ## 💻 Local development
 
 ```bash
-# backend (needs Rust)              # frontend (hot reload, proxies /api → :5000)
+# backend (needs Rust)              # frontend (hot reload, proxies /api → :5080)
 cargo run --bin pdf-unlocker-server     cd web && npm install && npm run dev
 ```
 

@@ -60,16 +60,16 @@ COPY --from=server /app/target/release/pdf-unlocker-server /app/pdf-unlocker-ser
 COPY --from=web /web/dist /app/web/dist
 COPY config /app/config
 
-ENV BIND_ADDR=0.0.0.0:5000 \
+ENV BIND_ADDR=0.0.0.0:5080 \
     STORAGE_DIR=/app/storage \
     WEB_DIR=/app/web/dist \
     CONFIG_DEFAULTS=/app/config/pdf-unlocker.config.json \
     RUST_LOG=info
 
-EXPOSE 5000
+EXPOSE 5080
 USER appuser
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD wget -qO- http://127.0.0.1:5000/api/health >/dev/null 2>&1 || exit 1
+    CMD wget -qO- http://127.0.0.1:5080/api/health >/dev/null 2>&1 || exit 1
 
 CMD ["/app/pdf-unlocker-server"]

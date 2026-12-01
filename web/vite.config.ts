@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-// In dev, the frontend runs on :5173 and proxies /api to the Rust server on :5000, so you get
+// In dev, the frontend runs on :5173 and proxies /api to the Rust server on :5080, so you get
 // hot-reload while hitting the real backend. In prod the Rust server serves the built `dist/`.
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -10,7 +10,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: process.env.API_TARGET || 'http://localhost:5000',
+        target: process.env.API_TARGET || 'http://localhost:5080',
         changeOrigin: true,
       },
     },
