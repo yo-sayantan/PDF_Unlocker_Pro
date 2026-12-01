@@ -1,0 +1,27 @@
+{
+  "name": "pdf-unlocker-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Web frontend for PDF Unlocker Pro — React 19 + Vite + Tailwind v4 + Motion, in the jira-board Liquid Glass design language.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "motion": "^12.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0"
+  }
+}
