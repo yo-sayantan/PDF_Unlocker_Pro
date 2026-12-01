@@ -1,7 +1,4 @@
-> 📌 **As of v1.0.0, [`CHANGELOG.md`](CHANGELOG.md) is the canonical, semver-numbered release history
-> (v0.1.0 → v1.0.0).** This file is kept for the original narrative detail behind each release.
-
-# 🔓 PDF Unlocker Pro — Performance & Hardening (v6.1 → folded into v1.0.0 GA)
+# 🔓 PDF Unlocker Pro — Performance & Hardening (v6.1)
 
 A focused pass on **speed under real conditions** and several correctness fixes surfaced by a full
 code-vs-docs audit. See [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) for the complete performance guide.

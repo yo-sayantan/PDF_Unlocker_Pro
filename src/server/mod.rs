@@ -4,7 +4,7 @@
 //!
 //! | Env | Default | Meaning |
 //! |-----|---------|---------|
-//! | `BIND_ADDR` | `0.0.0.0:8787` | address the HTTP server binds |
+//! | `BIND_ADDR` | `0.0.0.0:5000` | address the HTTP server binds |
 //! | `STORAGE_DIR` | `./storage` | writable dir for uploads/outputs/config |
 //! | `WEB_DIR` | `./web/dist` | built frontend to serve |
 //! | `CONFIG_DEFAULTS` | `./config/pdf-unlocker.config.json` | tracked seed for first-run config |
@@ -89,7 +89,7 @@ pub async fn run() -> anyhow::Result<()> {
         )
         .init();
 
-    let bind_addr = std::env::var("BIND_ADDR").unwrap_or_else(|_| "0.0.0.0:8787".into());
+    let bind_addr = std::env::var("BIND_ADDR").unwrap_or_else(|_| "0.0.0.0:5000".into());
     let storage_dir = PathBuf::from(std::env::var("STORAGE_DIR").unwrap_or_else(|_| "./storage".into()));
     let web_dir = PathBuf::from(std::env::var("WEB_DIR").unwrap_or_else(|_| "./web/dist".into()));
     let defaults_path =

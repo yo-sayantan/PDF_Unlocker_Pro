@@ -8,7 +8,7 @@ export function Footer() {
       </span>
 
       <span className="hidden shrink-0 items-center gap-2 tabular-nums sm:flex">
-        <span className="rounded border border-[var(--line)] px-1.5 py-[1px]">v6.0.0</span>
+        <span className="rounded border border-[var(--line)] px-1.5 py-[1px]">v6.1.0</span>
       </span>
 
       <a
