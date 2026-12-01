@@ -6,7 +6,7 @@
 
 ### A fast, self-hosted web app to **recover** forgotten PDF passwords and **protect** PDFs with AES-256 — all in your browser, all on your own machine.
 
-[![version](https://img.shields.io/badge/version-1.0.0-6366f1)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-6.1.0-6366f1)](RELEASE_NOTES.md)
 [![engine](https://img.shields.io/badge/engine-Rust%20%2B%20Axum-orange)](#-architecture)
 [![ui](https://img.shields.io/badge/UI-React%2019%20%2B%20Vite%20%2B%20Tailwind-blue)](#-architecture)
 [![deploy](https://img.shields.io/badge/deploy-Docker%20Compose-2496ED)](#-quick-start-docker)
@@ -80,7 +80,7 @@ Most "PDF crackers" re-open and re-parse the entire document for **every** passw
 docker compose up --build
 ```
 
-Open **http://localhost:8787**. Uploads, decrypted/encrypted outputs, your settings and your history live on the
+Open **http://localhost:5000**. Uploads, decrypted/encrypted outputs, your settings and your history live on the
 `pdf_storage` Docker volume, so they survive restarts.
 
 > **Behind a TLS-inspecting corporate proxy?** If `cargo` fails to reach crates.io during the build with a
@@ -193,7 +193,7 @@ Deep-dive docs live in [`docs/`](docs/): **[PERFORMANCE](docs/PERFORMANCE.md)** 
 ## 💻 Local development
 
 ```bash
-# backend (needs Rust)              # frontend (hot reload, proxies /api → :8787)
+# backend (needs Rust)              # frontend (hot reload, proxies /api → :5000)
 cargo run --bin pdf-unlocker-server     cd web && npm install && npm run dev
 ```
 
@@ -221,4 +221,4 @@ The original **CLI / terminal UI / Windows GUI** still build on the same fast en
 
 MIT — see [LICENSE](LICENSE). Built by Sayantan Biswas.
 
-📜 **Version history:** see [CHANGELOG.md](CHANGELOG.md) for the full semver history (v0.1.0 → v1.0.0), or [RELEASE_NOTES.md](RELEASE_NOTES.md) for the original narrative detail behind each release.
+📜 **Version history:** see [CHANGELOG.md](CHANGELOG.md) for the structured release-by-release changelog (v1.0 → v6.1), or [RELEASE_NOTES.md](RELEASE_NOTES.md) for the original narrative detail.

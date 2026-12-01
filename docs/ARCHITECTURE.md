@@ -173,7 +173,7 @@ Legend: **★ NEW** is created by the remodel; everything else exists today and 
 cd web && npm install && npm run dev            # http://localhost:5173
 
 # 2. Backend dev server (the default binary; auto-reload with cargo-watch if installed)
-cargo run --bin pdf-unlocker-server             # http://localhost:8787
+cargo run --bin pdf-unlocker-server             # http://localhost:5000
 ```
 
 During development the Vite dev server proxies `/api/*` to the backend; in production the backend serves
@@ -199,7 +199,7 @@ cargo build --release --bin pdf-unlocker-server         # → target/release/pdf
 
 ```bash
 docker compose up -d --build                     # builds web + server, runs the image
-# open http://localhost:8787
+# open http://localhost:5000
 ```
 
 See [SYSTEM-DESIGN §10](./SYSTEM-DESIGN.md#10-build--deployment) for the Dockerfile stage breakdown and the

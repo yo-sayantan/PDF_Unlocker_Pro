@@ -598,7 +598,7 @@ All via environment variables with defaults ([NFR-PORT-3](./REQUIREMENTS.md)):
 
 | Var | Default | Purpose |
 |---|---|---|
-| `PORT` | `8787` | Listen port. |
+| `PORT` | `5000` | Listen port. |
 | `BIND_HOST` | `127.0.0.1` | Bind address; set `0.0.0.0` to expose (then set `ALLOWED_HOSTS`). |
 | `ALLOWED_HOSTS` | — | Comma-separated Host allow-list when not loopback (DNS-rebinding guard). |
 | `MAX_UPLOAD_MB` | `25` | Upload body cap. |
@@ -640,9 +640,9 @@ FROM debian:bookworm-slim AS runtime
 RUN useradd -u 1000 -m app
 COPY --from=server /src/target/release/server /usr/local/bin/server
 COPY --from=web    /web/dist                   /app/web/dist
-ENV PORT=8787 BIND_HOST=0.0.0.0 WEB_DIR=/app/web/dist
+ENV PORT=5000 BIND_HOST=0.0.0.0 WEB_DIR=/app/web/dist
 USER app
-EXPOSE 8787
+EXPOSE 5000
 ENTRYPOINT ["/usr/local/bin/server"]
 ```
 
@@ -660,10 +660,10 @@ services:
     image: pdf-unlocker:latest
     container_name: PDF-Unlocker
     ports:
-      - "${BIND_IP:-127.0.0.1}:${PORT:-8787}:8787"
+      - "${BIND_IP:-127.0.0.1}:${PORT:-5000}:5000"
     environment:
       - BIND_HOST=0.0.0.0
-      - PORT=8787
+      - PORT=5000
       - MAX_UPLOAD_MB=25
       - MAX_THREADS=600
       - JOB_TTL_SECS=900

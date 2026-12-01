@@ -1,5 +1,5 @@
 # PDF Unlocker Pro — single-service deployment.
-#   docker compose up --build        # build + run on http://localhost:8787
+#   docker compose up --build        # build + run on http://localhost:5000
 #
 # Uploads and decrypted outputs live on a named volume (pdf_storage). The UI-editable config file
 # is written there too (config.json), so your settings survive restarts and rebuilds.
@@ -9,12 +9,12 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
-    image: pdf-unlocker-pro:1.0.0
+    image: pdf-unlocker-pro:6.1.0
     container_name: pdf-unlocker-pro
     ports:
-      - "8787:8787"
+      - "5000:5000"
     environment:
-      BIND_ADDR: 0.0.0.0:8787
+      BIND_ADDR: 0.0.0.0:5000
       RUST_LOG: info
     volumes:
       # Named volume keeps the files on local disk, owned by the in-container user.
