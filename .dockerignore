@@ -1,0 +1,17 @@
+# Keep the build context lean and never ship local/runtime artefacts.
+# NOTE: .dockerignore patterns match at the root unless prefixed with **/.
+target
+**/target
+web/node_modules
+**/node_modules
+web/dist
+storage/uploads/*
+storage/outputs/*
+storage/config.json
+**/.env
+**/.env.*
+.git
+.github
+*.log
+.DS_Store
+docs

@@ -1,0 +1,10 @@
+{
+  "workers": 0,
+  "maxWorkers": 512,
+  "effort": "balanced",
+  "engineMode": "fast",
+  "maxUploadMb": 50,
+  "retentionMinutes": 120,
+  "maxCombinations": 1000000000000,
+  "historyLimit": 50
+}
