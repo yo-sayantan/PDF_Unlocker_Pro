@@ -1,0 +1,28 @@
+# Cargo build flags for performance. Keyed by target triple, so each block only affects that
+# platform — the shipped x86_64 Docker image is untouched by the aarch64 blocks below.
+#
+# ─ Why this file exists ──────────────────────────────────────────────────────────────────────
+# The AES-256 (R5/R6) password check runs AES-128-CBC. On ARM (Apple-Silicon dev machines, AWS
+# Graviton / ARM containers), the `aes` 0.8 crate only uses the ARMv8 hardware AES instructions
+# when built with `--cfg aes_armv8`; without it, it falls back to SOFTWARE AES — roughly 5–10×
+# slower for R6 recovery. The crate still does runtime feature detection, so a chip that lacks the
+# crypto extensions safely falls back to software: enabling the flag is a pure win, never a crash.
+#
+# x86_64 already auto-detects AES-NI / SHA at runtime (via `cpufeatures`), so no flag is needed
+# there for hardware acceleration — the shipped Intel/AMD binaries are already fast.
+#
+# ─ Going further (opt-in, NOT enabled here) ──────────────────────────────────────────────────
+# To also get AVX2/BMI2 codegen and maximal inlining on a machine you BUILD AND RUN yourself,
+# export RUSTFLAGS="-C target-cpu=native" before `cargo build --release`. It is deliberately NOT
+# baked in: a binary built with `target-cpu=native` SIGILLs on any CPU older than the build host,
+# which would break a Docker image built on a new machine and run on an older one. For a portable
+# image that still beats the baseline, prefer a floor like `-C target-cpu=x86-64-v3`.
+
+[target.aarch64-apple-darwin]
+rustflags = ["--cfg", "aes_armv8"]
+
+[target.aarch64-unknown-linux-gnu]
+rustflags = ["--cfg", "aes_armv8"]
+
+[target.aarch64-unknown-linux-musl]
+rustflags = ["--cfg", "aes_armv8"]

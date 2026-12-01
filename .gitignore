@@ -1,9 +1,28 @@
+# Rust
 /target
-/dist
-*.log
-*.pdf
-!Account Summary.pdf
+**/*.rs.bk
+Cargo.lock
+
+# Node / frontend
+web/node_modules
+web/dist
+node_modules
+
+# Runtime data (uploads, decrypted outputs, UI-written config) — never commit user files
+/storage/uploads/*
+/storage/outputs/*
+/storage/config.json
+!/storage/uploads/.gitkeep
+!/storage/outputs/.gitkeep
+
+# Custom CA certs (TLS-intercepting proxies) — never commit a corporate CA
+certs/*
+!certs/.gitkeep
+!certs/README.md
+
+# OS / editor
 .DS_Store
-Thumbs.db
-*.exe
-*.pdb
+*.log
+
+# Local AI-assistant tooling config — not part of the project
+.claude/

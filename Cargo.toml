@@ -1,37 +1,86 @@
 [package]
 name = "pdf_unlocker"
-version = "5.0.0"
+version = "1.0.0"
 authors = ["Sayantan <sayantanbiswas.mycareer@gmail.com>"]
 edition = "2021"
-description = "High-performance multi-threaded PDF password recovery tool with pattern matching."
+description = "High-performance multi-threaded PDF password recovery — web service + engine, with pattern matching."
 license = "MIT"
-repository = "https://github.com/yo-sayantan/PDF-Unlocker-Pro"
+repository = "https://github.com/yo-sayantan/PDF_Unlocker_Pro"
+default-run = "pdf-unlocker-server"
 
-[dependencies]
-lopdf = "0.32"
-anyhow = "1.0"
-rayon = "1.8"
-chrono = "0.4"
-num_cpus = "1.16"
-clap = { version = "4.4", features = ["derive"] }
-ratatui = "0.26"
-crossterm = "0.27"
-
-[target.'cfg(windows)'.dependencies]
-native-windows-gui = "1.0.13"
-native-windows-derive = "1.0.5"
+# ── The crate is a library (the engine) plus two binaries (the web server and the legacy desktop app).
+[lib]
+name = "pdf_unlocker"
+path = "src/lib.rs"
 
 [[bin]]
-name = "pdf_unlocker"
-path = "src/main.rs"
+name = "pdf-unlocker-server"
+path = "src/bin/server.rs"
+required-features = ["server"]
+
+[[bin]]
+name = "pdf-unlocker"
+path = "src/bin/desktop.rs"
+required-features = ["desktop"]
+
+[dependencies]
+# ── Engine core (always on) ──────────────────────────────────────────────
+lopdf = "0.32"
+anyhow = "1.0"
+rayon = "1.10"
+num_cpus = "1.16"
+# Pure-crypto password verification (no per-attempt document clone):
+md-5 = "0.10"
+sha2 = "0.10"
+aes = "0.8"
+# DTOs shared by engine + server are serde-serializable; serde is tiny, keep it always on.
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# ── Web server (feature = "server", the default) ─────────────────────────
+axum = { version = "0.7", features = ["multipart", "macros"], optional = true }
+tokio = { version = "1", features = ["full"], optional = true }
+tower-http = { version = "0.5", features = ["fs", "cors", "trace"], optional = true }
+async-stream = { version = "0.3", optional = true }
+futures = { version = "0.3", optional = true }
+uuid = { version = "1", features = ["v4", "serde"], optional = true }
+tracing = { version = "0.1", optional = true }
+tracing-subscriber = { version = "0.3", features = ["env-filter"], optional = true }
+
+# ── Legacy desktop app (feature = "desktop"): CLI args + terminal UI ──────
+clap = { version = "4.4", features = ["derive"], optional = true }
+ratatui = { version = "0.26", optional = true }
+crossterm = { version = "0.27", optional = true }
+chrono = { version = "0.4", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+native-windows-gui = { version = "1.0.13", optional = true }
+native-windows-derive = { version = "1.0.5", optional = true }
+
+[features]
+default = ["server"]
+server = [
+  "dep:axum",
+  "dep:tokio",
+  "dep:tower-http",
+  "dep:async-stream",
+  "dep:futures",
+  "dep:uuid",
+  "dep:tracing",
+  "dep:tracing-subscriber",
+]
+desktop = ["dep:clap", "dep:ratatui", "dep:crossterm", "dep:chrono"]
+# The native Windows GUI is windows-only and opt-in on top of `desktop`.
+gui = ["desktop", "dep:native-windows-gui", "dep:native-windows-derive"]
+
+[target.'cfg(windows)'.build-dependencies]
+winres = "0.1"
 
 [profile.release]
 opt-level = 3
 lto = true
 codegen-units = 1
-panic = "abort"
+# NOTE: `panic = "abort"` was removed on purpose — the server must unwind a panicking
+# worker task and keep serving other jobs instead of taking the whole process down.
 strip = true
 incremental = false
-
-[build-dependencies]
-winres = "0.1"
