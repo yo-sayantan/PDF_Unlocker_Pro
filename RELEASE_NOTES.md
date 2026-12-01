@@ -1,4 +1,4 @@
-# 🔓 PDF Unlocker Pro — Performance & Hardening (v6.1)
+# 🔓 PDF Unlocker Pro — Performance & Hardening (v6.2)
 
 A focused pass on **speed under real conditions** and several correctness fixes surfaced by a full
 code-vs-docs audit. See [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) for the complete performance guide.
