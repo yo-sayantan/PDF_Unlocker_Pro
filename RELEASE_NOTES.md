@@ -1,3 +1,69 @@
+> 📌 **As of v1.0.0, [`CHANGELOG.md`](CHANGELOG.md) is the canonical, semver-numbered release history
+> (v0.1.0 → v1.0.0).** This file is kept for the original narrative detail behind each release.
+
+# 🔓 PDF Unlocker Pro — Performance & Hardening (v6.1 → folded into v1.0.0 GA)
+
+A focused pass on **speed under real conditions** and several correctness fixes surfaced by a full
+code-vs-docs audit. See [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) for the complete performance guide.
+
+## ⚡ Performance
+- **Bounded concurrency (admission control).** Each crack saturates every CPU core, so running several
+  at once used to thrash — *N* jobs spawned *N × cores* threads. A process-wide semaphore now caps
+  concurrent cracks (env `MAX_ACTIVE_JOBS`, default `1`); extra jobs queue instead of collapsing
+  throughput. This was the single biggest real-world slowdown.
+- **R6 (AES-256) allocation churn removed.** The hardened-hash loop (`hash_r6`) allocated ~190 heap
+  buffers *per candidate*; it now reuses two scratch buffers across all 64+ rounds — far less allocator
+  traffic and no cross-core allocator contention on the modern default handler.
+- **Hardware AES on ARM.** A new [`.cargo/config.toml`](.cargo/config.toml) enables the ARMv8 AES
+  instructions (`--cfg aes_armv8`) on aarch64 (Apple Silicon, AWS Graviton) — **5–10× faster R6
+  recovery** there, with safe software fallback. x86-64 already used AES-NI at runtime.
+- **Lighter frontend.** Vendor libraries (React, Motion) are code-split into separately-cached chunks,
+  and the workspace's heavy panels are memoized so a running job no longer re-renders the whole page
+  ~7×/second.
+
+## 🛠 Correctness fixes
+- **Compatibility engine + AES-256 trap fixed.** The "Safe/Compatibility" engine routed every guess
+  through lopdf's `decrypt()`, which **cannot decrypt AES-256** — so it would silently *never* find an
+  AES-256 password, even the correct one. AES-256 now always uses the fast crypto verifier, regardless
+  of the engine toggle.
+- **Retention overflow guarded.** `retention_minutes` is clamped (≤ 1 year) so the cleanup reaper's
+  `minutes × 60` can't overflow.
+- **CI release pipeline fixed.** The workflows built a binary name the manifest never produces
+  (`pdf_unlocker` vs `pdf-unlocker`) and omitted the `desktop`/`gui` features, so release artifacts
+  never built. Corrected to build the real desktop binary per platform.
+- Dropped an unused dependency (`cbc`) and refreshed the docs to match the shipped build profile.
+
+## 📎 Known limitation made explicit
+- **AES-256 (R5/R6) recovers the password but cannot emit a decrypted copy** — lopdf 0.32 can't
+  re-serialise AES-256. You get the password (copy it and open the file yourself); the "download
+  decrypted file" step is RC4/AESV2 only. This is now documented, not just implied.
+
+---
+
+# 🔓 PDF Unlocker Pro — Web Edition (v6.0)
+
+A ground-up remodel from a desktop CLI/GUI into a full self-hosted **web application**, with a second
+tool (locking) and a far faster engine.
+
+## 🌐 Web application
+- **React 19 + Vite + Tailwind v4 + Motion** frontend in an Apple "Liquid Glass" design language (dark-mode default), served by a new **Axum + Tokio** Rust server. One-command **Docker Compose** deploy.
+- **Single-window, two-column** UX: inputs on the left, a live status console on the right — nothing vanishes mid-process. Distinct cool/warm identities for Unlock vs Lock. Finished floating glass header + footer.
+
+## ⚡ Engine: much faster, correctness fixes
+- **Clone-free verification** — extracts `/Encrypt` once and verifies each candidate with pure crypto (MD5+RC4 for R2–R4/AESV2, SHA+AES for R5/R6), eliminating the per-guess full-document clone.
+- **Allocation-free RC4 hot loop**, **per-job rayon pool** (fixed a once-per-process `build_global` bug), **u128** checked combination math (fixed silent `u64` overflow).
+- The **Compatibility (Safe) engine** toggle now actually works; **owner-only PDFs** are detected instead of searched forever.
+
+## 🔒 New: PDF locking
+- Encrypt any PDF with **AES-256** via `qpdf` (password passed through a private temp file, never argv).
+
+## 💡 New: guidance & usability
+- **Suggestion Centre** with real-world password formats per document type (bank, credit-card, ITR-V, Aadhaar, Form 16, demat, payroll, EPF, insurance, utility, PNR…).
+- **Cementing** known characters (incl. a `\` escape for literal `n/c/a/x`), live combination/time preview, handler-aware estimates.
+- **Browser upload & download**, **History** (keeps original + processed per file, dedup, last 5 → 50), **toasts** (bottom-right), **Reset** + nuclear **Stop all**, and a **UI-editable config** (workers, effort, engine, limits, search-space cap, history size).
+
+---
+
 # 🔓 PDF Unlocker - Automated Edition (v5.0)
 
 ## ☁️ Automated Cross-Platform Builds
