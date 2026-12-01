@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 use crate::cracker;
+use crate::engine::CompiledPattern;
 
 use crossterm::{
     event::{self, DisableMouseCapture, EnableMouseCapture, Event, KeyCode},
@@ -26,7 +27,7 @@ pub struct Args {
     #[arg(short, long)]
     pub input: String,
 
-    /// Password pattern (e.g., "0000nnnn", "1234xxxx")
+    /// Password pattern (e.g., "0000[digit*4]", "1234[any*4]")
     #[arg(short, long)]
     pub pattern: String,
 
@@ -58,17 +59,14 @@ pub fn run(args: Args) {
     let attempts_counter = Arc::new(AtomicU64::new(0));
     let found_password = Arc::new(Mutex::new(None));
     
-    // Calculate total combinations for progress bar
-    let mut combinations: u64 = 1;
-    for ch in args.pattern.chars() {
-        match ch {
-            'n' => combinations = combinations.saturating_mul(10),
-            'c' => combinations = combinations.saturating_mul(52),
-            'a' => combinations = combinations.saturating_mul(62),
-            'x' => combinations = combinations.saturating_mul(95),
-            _ => {}
-        }
-    }
+    // Total combinations for the progress bar — delegated to the engine's own parser so the TUI's
+    // estimate can never drift from what actually gets searched (it used to duplicate the grammar
+    // with a per-character count, which the bracketed-blanks grammar can't be modelled that way).
+    let combinations: u64 = CompiledPattern::compile(&args.pattern)
+        .ok()
+        .and_then(|c| c.combinations())
+        .map(|n| n.min(u64::MAX as u128) as u64)
+        .unwrap_or(0);
 
     let app_state = AppState {
         input_file: args.input.clone(),

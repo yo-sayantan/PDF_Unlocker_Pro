@@ -8,6 +8,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::thread;
 use std::time::Duration;
 use crate::cracker::run_password_cracker;
+use crate::engine::CompiledPattern;
 
 #[derive(Default, NwgUi)]
 pub struct PDFUnlockerApp {
@@ -204,16 +205,13 @@ impl PDFUnlockerApp {
         self.attempts_counter.store(0, Ordering::SeqCst);
         self.progress_bar.set_pos(0);
         
-        let mut combinations: u64 = 1;
-        for ch in pattern.chars() {
-            match ch {
-                'n' => combinations = combinations.saturating_mul(10),
-                'c' => combinations = combinations.saturating_mul(52),
-                'a' => combinations = combinations.saturating_mul(62),
-                'x' => combinations = combinations.saturating_mul(95),
-                _ => {}
-            }
-        }
+        // Delegated to the engine's own parser (see cli.rs for why: duplicating the bracketed-
+        // blanks grammar here would drift from what the engine actually searches).
+        let combinations: u64 = CompiledPattern::compile(&pattern)
+            .ok()
+            .and_then(|c| c.combinations())
+            .map(|n| n.min(u64::MAX as u128) as u64)
+            .unwrap_or(0);
         self.total_combinations.store(combinations, Ordering::SeqCst);
 
         self.start_btn.set_enabled(false);
